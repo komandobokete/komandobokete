@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Komando Bokete</title>
-<!-- 640: ancho acordado para el móvil. Más bajo = más grande -->
-<meta name="viewport" content="width=640">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1c1917">
@@ -13,8 +12,33 @@
 <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1eyJjNmcHrm3ZxEBxrWmmNbLIXJNUwcst=s180">
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1eyJjNmcHrm3ZxEBxrWmmNbLIXJNUwcst=s180">
 <link rel="manifest" href="manifest.json">
-<style>html,body{margin:0;height:100%;background:#1c1917;overflow:hidden}iframe{border:0;display:block;position:fixed;inset:0;width:100%;height:100%}</style>
+<style>html,body{margin:0;height:100%;background:#1c1917;overflow:hidden}#caja{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px)}iframe{border:0;display:block;width:100%;height:100%}</style>
 </head><body>
-<!-- La portada no tiene datos: solo el icono y la app dentro. Se entra con clave. -->
-<iframe title="Komando Bokete" allow="clipboard-write; camera; geolocation" src="https://script.google.com/a/~/macros/s/AKfycbwF3FX9dQ47YCMdkYhQ_r77X5Ixo4udh49R8M9pRzAjimai5YUjq1fdnza19S5JIWZdOA/exec"></iframe>
+<!-- La portada no tiene datos de socios: solo el icono y la app dentro. Se entra con clave. -->
+<script>
+// El iPhone borra lo que guarda la app al ir dentro de otra página, así que la sesión se guarda aquí.
+// Solo se entrega a la app que está dentro de este marco, y nunca si alguien mete esta página en otra.
+(function () {
+  var K = 'kb_sesion';
+  function esLaApp(e) {
+    if (window.top !== window || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return false;
+    var marco = document.getElementById('app'), w = e.source;
+    for (var i = 0; marco && w && i < 6; i++) {
+      if (w === marco.contentWindow) return true;
+      if (w === w.parent) return false;
+      w = w.parent;
+    }
+    return false;
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || typeof d !== 'object' || !d.kb || !esLaApp(e)) return;
+    try {
+      if (d.kb === 'lee') e.source.postMessage({ kb: 'sesion', v: localStorage.getItem(K) || '' }, e.origin);
+      if (d.kb === 'pon' && typeof d.v === 'string' && d.v.length < 500) d.v ? localStorage.setItem(K, d.v) : localStorage.removeItem(K);
+    } catch (x) {}
+  });
+})();
+</script>
+<div id="caja"><iframe id="app" title="Komando Bokete" allow="clipboard-write; camera; geolocation" src="https://script.google.com/a/~/macros/s/AKfycbwF3FX9dQ47YCMdkYhQ_r77X5Ixo4udh49R8M9pRzAjimai5YUjq1fdnza19S5JIWZdOA/exec"></iframe></div>
 </body></html>
